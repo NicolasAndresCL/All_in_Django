@@ -2,8 +2,8 @@
 # Lo usa el Jenkinsfile para desplegar en el mismo daemon Docker donde corre Jenkins.
 # Para desarrollo/build local usa docker-compose.yml (con `build:`).
 #
-#   IMAGE_TAG=2.3.0 docker compose --env-file .env.docker -f docker-compose.deploy.yml pull
-#   IMAGE_TAG=2.3.0 docker compose --env-file .env.docker -f docker-compose.deploy.yml up -d
+#   IMAGE_TAG=2.4.0 docker compose --env-file .env.docker -f docker-compose.deploy.yml pull
+#   IMAGE_TAG=2.4.0 docker compose --env-file .env.docker -f docker-compose.deploy.yml up -d
 #
 # Variables de imagen (Jenkins las inyecta; defaults abajo):
 #   REGISTRY=ghcr.io  IMAGE_OWNER=nicolasandrescl  IMAGE_TAG=<semver publicado>
@@ -63,6 +63,7 @@ services:
     environment:
       API_BASE: http://api:8000/api
       API_TOKEN: ${API_TOKEN:?define API_TOKEN en .env.docker}
+      UI_OCULTAR: ${UI_OCULTAR:-}
     depends_on:
       api:
         condition: service_healthy

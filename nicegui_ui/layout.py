@@ -10,16 +10,23 @@ Responsividad: la deciden las clases Tailwind de las rejillas de abajo
 (`REJILLA_*`), no anchos fijos en las vistas. Las vistas solo eligen qué rejilla usan.
 
 Cada vista envuelve su contenido en `with shell("Título"):`.
+
+El menú muestra `PAGINAS` menos las secciones de `UI_OCULTAR` (ver `secciones.py`); la
+lista completa se conserva para que el tema y los tests vean todas las páginas.
+
+Refactor: Nicolás Cano Leal / Fecha: 2026-12-08
 """
 
 from contextlib import contextmanager
 
 from nicegui import ui
 
+from nicegui_ui import secciones
 from nicegui_ui import tema as t
 from nicegui_ui.plotly_tema import config as config_plotly
 
-# (ruta, icono Material, etiqueta) — mismas URLs que tenía la UI Streamlit.
+# (ruta, icono Material, etiqueta) — mismas URLs que tenía la UI Streamlit. Lista COMPLETA:
+# lo que se oculta por despliegue lo quita `secciones.filtrar` al dibujar el menú.
 PAGINAS = [
     ("/", "home", "Inicio"),
     ("/calendario", "calendar_month", "Calendario"),
@@ -61,7 +68,7 @@ def shell(titulo: str):
             ui.label("All in Django").classes("text-lg font-bold")
         ui.label("Cliente NiceGUI de la API REST").classes("text-xs text-gray-400 mb-3")
         with ui.column().classes("w-full gap-1"):
-            for ruta, icono, nombre in PAGINAS:
+            for ruta, icono, nombre in secciones.filtrar(PAGINAS):
                 activo = nombre == titulo
                 ui.button(nombre, icon=icono, on_click=lambda r=ruta: ui.navigate.to(r)) \
                     .props("flat align=left color=white") \

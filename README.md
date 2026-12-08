@@ -1,13 +1,13 @@
 # 🧩 All in Django — API Django/DRF + UI NiceGUI con IaC de punta a punta
 
 [![CI](https://github.com/NicolasAndresCL/All_in_Django/actions/workflows/ci.yml/badge.svg)](https://github.com/NicolasAndresCL/All_in_Django/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versi%C3%B3n-2.3.0-blue)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-2.4.0-blue)
 ![Python](https://img.shields.io/badge/python-3.14-3776AB)
 
 | | |
 |---|---|
-| **Versión** | 2.3.0 |
-| **Fecha** | 27 de octubre de 2026 |
+| **Versión** | 2.4.0 |
+| **Fecha** | 8 de diciembre de 2026 |
 | **Autor** | [Nicolás Andrés Cano Leal](#autor) |
 
 Versión **Django + Django REST Framework** del proyecto `all_in_one` (que era 100% Streamlit).
@@ -239,8 +239,8 @@ Lo que el pipeline hace por ti, y antes no:
 
 ```bash
 # Equivalente manual (lo que ejecuta el Jenkinsfile):
-IMAGE_TAG=2.3.0 docker compose --env-file .env.docker -f docker-compose.deploy.yml pull
-IMAGE_TAG=2.3.0 docker compose --env-file .env.docker -f docker-compose.deploy.yml up -d
+IMAGE_TAG=2.4.0 docker compose --env-file .env.docker -f docker-compose.deploy.yml pull
+IMAGE_TAG=2.4.0 docker compose --env-file .env.docker -f docker-compose.deploy.yml up -d
 ```
 
 > Ya no se pasa `-p`: el nombre de proyecto (`all_in_django`) está fijado con `name:` dentro de
@@ -278,11 +278,11 @@ ensaya nunca.
 
 ```bash
 docker run -d --name registry-local -p 5000:5000 --restart unless-stopped registry:2
-docker tag all_in_django-api:latest localhost:5000/nicolasandrescl/all-in-django-api:2.3.0
-docker tag all_in_django-ui:latest  localhost:5000/nicolasandrescl/all-in-django-ui:2.3.0
-docker push localhost:5000/nicolasandrescl/all-in-django-api:2.3.0
-docker push localhost:5000/nicolasandrescl/all-in-django-ui:2.3.0
-# y lanzar el job con IMAGE_TAG=2.3.0  REGISTRY=localhost:5000
+docker tag all_in_django-api:latest localhost:5000/nicolasandrescl/all-in-django-api:2.4.0
+docker tag all_in_django-ui:latest  localhost:5000/nicolasandrescl/all-in-django-ui:2.4.0
+docker push localhost:5000/nicolasandrescl/all-in-django-api:2.4.0
+docker push localhost:5000/nicolasandrescl/all-in-django-ui:2.4.0
+# y lanzar el job con IMAGE_TAG=2.4.0  REGISTRY=localhost:5000
 ```
 
 Así se validó el pipeline de verdad, y así se destaparon dos fallos que **no se ven
@@ -318,18 +318,19 @@ Variables del `.env` además de las de `.env.docker.example` (en **negrita** las
 |---|---|
 | `COMPOSE_PATH_SEPARATOR=:` y `COMPOSE_FILE=docker-compose.deploy.yml:compose.traefik.yml` | Un `docker compose up` a secas aplica siempre el override, nunca el compose base con puertos |
 | `N8N_NETWORK` | Solo con `compose.n8n.yml`: red interna compartida con n8n (por defecto `n8n-allindjango`; ver abajo) |
-| **`IMAGE_TAG`** | Semver publicado en GHCR, sin `v` (p. ej. `2.3.0`) |
+| **`IMAGE_TAG`** | Semver publicado en GHCR, sin `v` (p. ej. `2.4.0`) |
 | **`ALL_IN_DJANGO_HOST`**, **`TRAEFIK_NETWORK`** | Nombre público y red de Docker donde vive el Traefik (`docker network ls`) |
 | **`ALL_IN_DJANGO_BASIC_AUTH`** | `usuario:hash` (`openssl passwd -apr1`) **entre comillas simples**, para que Compose no interprete los `$` del hash |
 | **`UI_STORAGE_SECRET`** | Firma la cookie de sesión de NiceGUI (`openssl rand -hex 24`) |
 | `ALLOWED_HOSTS` | Debe incluir `api` (el Host con el que llama la UI) y `localhost` (el del healthcheck); el default del override ya los trae |
 | `SECURE_HTTPS` | Déjalo en **`False`** (ver el aviso de abajo) |
+| `UI_OCULTAR` | Desde la 2.4.0: secciones de la UI que no aplican en el servidor. En el VPS, `liveops,apagado` (ver [Ocultar secciones por despliegue](#ocultar-secciones-por-despliegue-240)) |
 
 `SECRET_KEY`, `POSTGRES_*` y `API_TOKEN` son los de siempre. `DATABASE_URL` no se define: el compose la
 arma con `POSTGRES_*`.
 
 ```bash
-git clone --branch v2.3.0 https://github.com/NicolasAndresCL/All_in_Django.git /opt/all_in_django
+git clone --branch v2.4.0 https://github.com/NicolasAndresCL/All_in_Django.git /opt/all_in_django
 cd /opt/all_in_django
 docker volume create all_in_django_pgdata          # UNA vez: el volumen es external
 # crear el .env (modo 600) con las variables de arriba; API_TOKEN provisional hasta el paso 2
@@ -856,6 +857,29 @@ gráfico desbordaba su tarjeta. Los gráficos modernos se eligieron con la skill
 un color, ≤ 7 categorías con color + «Otros»): **treemap** para la distribución y un
 **calendario de actividad** (semana × día) en vez del área diaria.
 
+### Ocultar secciones por despliegue (2.4.0)
+
+No todas las secciones sirven en todas las máquinas: **Apagado** programa `shutdown.exe` del Windows
+local (en un contenedor no hace nada útil) y **LiveOps Equipo** queda vacía en el VPS, donde los turnos
+del equipo no se suben por ser datos de terceros. En vez de borrarlas, cada despliegue elige cuáles
+ocultar con **`UI_OCULTAR`** (lista separada por comas):
+
+```bash
+UI_OCULTAR=liveops,apagado
+```
+
+| Aspecto | Comportamiento |
+|---|---|
+| Nombres válidos | `calendario`, `liveops`, `tareas`, `notas`, `tv`, `apagado` (la ruta sin `/`). **Inicio no se oculta** |
+| Qué desaparece | El botón del menú, su línea y su métrica en Inicio, y la ruta: la URL escrita a mano da **404** |
+| Qué no cambia | La **API** (`/api/turnos-equipo/` sigue respondiendo) y los datos |
+| Nombre mal escrito | La UI **no arranca** (`ValueError` con la lista de válidos): un `liveop` no puede dejar la sección a la vista sin avisar |
+| Sin la variable | Se ven todas, como antes de la 2.4.0 |
+
+La lógica vive en `nicegui_ui/secciones.py`: menú, rutas e Inicio filtran con la **misma** función, así
+que nunca queda un botón que lleve a un 404. Compose la pasa desde el `.env` y el chart de Helm desde
+`ui.ocultar` en `values.yaml`.
+
 ### Apagado programado
 
 La vista **Apagado** (`/apagado`) programa el apagado o reinicio del PC. Es una utilidad
@@ -1020,4 +1044,4 @@ Backend Engineer → SRE | Python · Django · Kubernetes · Terraform · CI/CD
 - Portafolio: [nicolasandrescl.github.io](https://nicolasandrescl.github.io/)
 - Correo: [nicolas.cano.leal@gmail.com](mailto:nicolas.cano.leal@gmail.com)
 
-All in Django v2.3.0 · 27 de octubre de 2026
+All in Django v2.4.0 · 8 de diciembre de 2026

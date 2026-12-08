@@ -33,6 +33,9 @@ spec:
                 secretKeyRef:
                   name: {{ include "aid.fullname" . }}-secret
                   key: API_TOKEN
+            # Secciones de la UI a ocultar (nicegui_ui/secciones.py). Vacía = todas.
+            - name: UI_OCULTAR
+              value: {{ .Values.ui.ocultar | quote }}
           ports:
             - containerPort: 8501
           readinessProbe:
