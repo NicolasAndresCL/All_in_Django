@@ -1,27 +1,40 @@
-"""Vista de Inicio: estado de conexión y resumen de cada módulo."""
+"""Vista de Inicio: estado de conexión y resumen de cada módulo.
+
+Las métricas y la lista de módulos siguen a `UI_OCULTAR` (secciones.py): una sección
+oculta tampoco se anuncia aquí, o la portada mandaría a una página que da 404.
+
+Refactor: Nicolás Cano Leal / Fecha: 2026-12-08
+"""
 
 from nicegui import ui
 
+from nicegui_ui import secciones
 from nicegui_ui.api_client import APIError, get_client
 from nicegui_ui.layout import banda_tripulacion, banner_error, fila_metricas, metric_card, shell
 
-RECURSOS = {
-    "Clases": "clases",
-    "Turnos personales": "turnos-personales",
-    "Turnos equipo": "turnos-equipo",
-    "Tareas": "tareas",
-    "Notas": "notas",
-}
+# (ruta de la sección que lo muestra, etiqueta, recurso de la API). La ruta va primero
+# para filtrar con `secciones.filtrar`, igual que el menú.
+RECURSOS = [
+    ("/calendario", "Clases", "clases"),
+    ("/calendario", "Turnos personales", "turnos-personales"),
+    ("/liveops", "Turnos equipo", "turnos-equipo"),
+    ("/tareas", "Tareas", "tareas"),
+    ("/notas", "Notas", "notas"),
+]
 
-MODULOS_MD = """
-**Módulos disponibles** (menú lateral):
+MODULOS = [
+    ("/calendario", "- 📅 **Calendario** — clases de estudio y turnos personales."),
+    ("/liveops", "- 👥 **LiveOps Equipo** — turnos del equipo + importación CSV/Excel."),
+    ("/tareas", "- ✅ **Registro de Tareas** — actividades por proyecto + dashboard."),
+    ("/notas", "- 📝 **Notas** — notas Markdown/texto con exportación."),
+    ("/tv", "- 📺 **TV Chile** — grilla de canales (solo lectura)."),
+]
 
-- 📅 **Calendario** — clases de estudio y turnos personales.
-- 👥 **LiveOps Equipo** — turnos del equipo + importación CSV/Excel.
-- ✅ **Registro de Tareas** — actividades por proyecto + dashboard.
-- 📝 **Notas** — notas Markdown/texto con exportación.
-- 📺 **TV Chile** — grilla de canales (solo lectura).
-"""
+
+def modulos_md() -> str:
+    """Lista de módulos del menú lateral, sin las secciones ocultas."""
+    lineas = [linea for _, linea in secciones.filtrar(MODULOS)]
+    return "**Módulos disponibles** (menú lateral):\n\n" + "\n".join(lineas)
 
 
 def render() -> None:
@@ -51,8 +64,9 @@ def render() -> None:
             ui.label(f"Conectado a la API en {api.base}").classes("min-w-0 break-all")
 
         ui.label("Resumen").classes("text-lg font-medium")
-        with fila_metricas(5):
-            for etiqueta, recurso in RECURSOS.items():
+        recursos = secciones.filtrar(RECURSOS)
+        with fila_metricas(len(recursos)):
+            for _, etiqueta, recurso in recursos:
                 try:
                     # `contar` = 1 petición por recurso. Con `len(api.list(...))` la
                     # portada se descargaba las 543 tareas (11 páginas) para pintar un
@@ -62,7 +76,7 @@ def render() -> None:
                     metric_card(etiqueta, "—", extra=f"error: {exc.status}")
 
         ui.separator()
-        ui.markdown(MODULOS_MD)
+        ui.markdown(modulos_md())
 
 
 def _motivo(status: int | None, tiene_token: bool) -> str:

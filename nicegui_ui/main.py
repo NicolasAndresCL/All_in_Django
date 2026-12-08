@@ -9,6 +9,10 @@ Config por entorno (se carga `nicegui_ui/.env` si existe, gitignored):
     API_TOKEN → token DRF (la API exige autenticación)
     UI_PORT   → puerto de la UI (default 8501, el histórico de la UI)
     UI_HEADLESS=1 → no abrir navegador (contenedores)
+    UI_OCULTAR → secciones a ocultar, p. ej. `liveops,apagado` (ver secciones.py): no se
+                 registra su ruta ni salen en el menú; un nombre desconocido falla al arrancar
+
+Refactor: Nicolás Cano Leal / Fecha: 2026-12-08
 """
 
 import os
@@ -39,6 +43,7 @@ from nicegui_ui import tema  # noqa: E402
 # arrancar (no por página): `default_props`/`default_classes` son estado de proceso.
 tema.instalar()
 
+from nicegui_ui import secciones  # noqa: E402
 from nicegui_ui.views import (  # noqa: E402
     apagado,
     calendario,
@@ -61,9 +66,11 @@ RUTAS = [
 
 
 def registrar_paginas() -> None:
-    """Registra las rutas de la UI. Función aparte porque el plugin de tests de NiceGUI
-    resetea el registro de páginas entre tests (fixture autouse lo re-invoca)."""
-    for ruta, fn in RUTAS:
+    """Registra las rutas de la UI, menos las de `UI_OCULTAR` (su URL da 404). Función
+    aparte porque el plugin de tests de NiceGUI resetea el registro de páginas entre tests
+    (fixture autouse lo re-invoca). Un nombre desconocido en `UI_OCULTAR` levanta
+    `ValueError` aquí, al arrancar, en vez de dejar la sección a la vista sin aviso."""
+    for ruta, fn in secciones.filtrar(RUTAS):
         ui.page(ruta)(fn)
 
 

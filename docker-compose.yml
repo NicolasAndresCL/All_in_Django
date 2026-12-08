@@ -92,6 +92,9 @@ services:
       #   docker compose --env-file .env.docker exec api python manage.py createsuperuser
       #   docker compose --env-file .env.docker exec api python manage.py drf_create_token <usuario>
       API_TOKEN: ${API_TOKEN:?define API_TOKEN en .env.docker}
+      # Secciones de la UI a ocultar en este despliegue (p. ej. liveops,apagado). Vacía =
+      # todas. Un nombre desconocido hace fallar el arranque (nicegui_ui/secciones.py).
+      UI_OCULTAR: ${UI_OCULTAR:-}
     depends_on:
       api:
         condition: service_healthy

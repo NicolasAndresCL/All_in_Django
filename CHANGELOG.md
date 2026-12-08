@@ -7,6 +7,25 @@ de GHCR se publican **sin** la `v`: el tag `v2.0.0` produce `all-in-django-api:2
 
 ## [Sin publicar]
 
+## [2.4.0] — 2026-12-08
+
+Cada despliegue puede ocultar las secciones de la UI que no le sirven. Pensado para el VPS, donde
+**Apagado** no aplica (programa `shutdown.exe` del Windows local) y **LiveOps Equipo** está vacía (los
+turnos del equipo no se suben). En el Lenovo no cambia nada.
+
+### Añadido
+- Variable **`UI_OCULTAR`** (p. ej. `liveops,apagado`): la sección sale del menú, de la lista de
+  módulos y de las métricas de Inicio, y su ruta deja de registrarse (404). La API no cambia. Inicio no
+  se puede ocultar; un nombre desconocido hace fallar el arranque con la lista de válidos. Lógica en
+  `nicegui_ui/secciones.py`, compartida por menú, rutas e Inicio.
+- `UI_OCULTAR` en `docker-compose.yml`, `docker-compose.deploy.yml` (el que usa el VPS), comentada en
+  `compose.traefik.yml` y `.env.docker.example`, y en el chart de Helm como `ui.ocultar` (chart 0.3.0).
+- Tests: parseo de la variable, menú y rutas alineados, menú e Inicio sin las secciones ocultas, y 404
+  en sus URLs (`nicegui_ui/tests/test_secciones.py`).
+
+### Corregido
+- Enlaces de comparación del final del CHANGELOG: faltaban los de 2.2.0, 2.3.0 y 2.4.0.
+
 ## [2.3.0] — 2026-10-27
 
 Nueva forma de desplegar: n8n puede hablar con la API por una red interna, sin publicarla. La imagen no
@@ -198,7 +217,10 @@ Primera versión publicada en GHCR (`all-in-django-api` y `all-in-django-ui`).
 - IaC: Terraform (EC2 + RDS) y chart de Helm.
 - Esquema OpenAPI generado con drf-spectacular y colección Postman que se valida contra un stack efímero.
 
-[Sin publicar]: https://github.com/NicolasAndresCL/All_in_Django/compare/v2.1.0...HEAD
+[Sin publicar]: https://github.com/NicolasAndresCL/All_in_Django/compare/v2.4.0...HEAD
+[2.4.0]: https://github.com/NicolasAndresCL/All_in_Django/compare/v2.3.0...v2.4.0
+[2.3.0]: https://github.com/NicolasAndresCL/All_in_Django/compare/v2.2.0...v2.3.0
+[2.2.0]: https://github.com/NicolasAndresCL/All_in_Django/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/NicolasAndresCL/All_in_Django/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/NicolasAndresCL/All_in_Django/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/NicolasAndresCL/All_in_Django/compare/v1.0.0...v2.0.0

@@ -16,6 +16,8 @@ api:
 ui:
   replicas: 1
   resources: {}
+  # Secciones a ocultar, p. ej. "liveops,apagado" (UI_OCULTAR). Vacío = todas.
+  ocultar: ""
 
 # Config no sensible (va a un ConfigMap).
 config:
